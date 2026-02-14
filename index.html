@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mayank Foods Pro</title>
+
+<style>
+/* ===== Animated Premium Background ===== */
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background: linear-gradient(-45deg,#1e1e1e,#3a1c00,#ff6b00,#2b2b2b);
+  background-size:400% 400%;
+  animation:gradientBG 12s ease infinite;
+  color:white;
+  text-align:center;
+  min-height: 100vh;
+}
+
+@keyframes gradientBG{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* ===== Header & Logo ===== */
+header{
+  display:flex;
+  align-items:center;
+  padding:15px 20px;
+  background:rgba(0,0,0,0.4);
+  backdrop-filter:blur(10px);
+  user-select: none; /* Long press bypass for text selection */
+  -webkit-user-select: none;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo-circle{
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  background:linear-gradient(45deg,#ff6b00,#ffae00);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  box-shadow:0 0 15px rgba(255,150,0,0.8);
+}
+
+/* ===== Menu Cards ===== */
+.menu{
+  padding:20px;
+}
+
+.card{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  animation:fadeIn 0.6s ease;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  text-align: left;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ===== Buttons & Inputs ===== */
+button{
+  background:linear-gradient(45deg,#ff6b00,#ffae00);
+  border:none;
+  padding:10px 20px;
+  border-radius:8px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(255,140,0,0.4);
+  transition: 0.3s;
+}
+
+button:active{
+  transform:scale(0.95);
+}
+
+input{
+  padding:8px;
+  border-radius:6px;
+  border:1px solid #ff6b00;
+  background: #222;
+  color: white;
+  margin-bottom:10px;
+  width: 80%;
+  max-width: 200px;
+}
+
+.message{
+  margin-top:100px;
+  font-size:20px;
+  padding: 20px;
+}
+
+h2, h3 { color: #ffae00; }
+</style>
+</head>
+
+<body>
+
+<header id="mainHeader">
+  <div class="logo">
+    <div class="logo-circle">👨‍🍳</div>
+    <div><strong>Mayank Foods</strong></div>
+  </div>
+</header>
+
+<div id="content"></div>
+
+<script>
+/* ===== SETTINGS (Saved in Browser) ===== */
+let settings = JSON.parse(localStorage.getItem("shopSettings")) || {
+  biryaniHalf:50,
+  biryaniFull:90,
+  chowmin:30,
+  burger:30,
+  momo:70,
+  biryaniStart:9,
+  biryaniEnd:12,
+  eveningStart:16,
+  eveningEnd:21
+};
+
+function saveSettings(){
+  localStorage.setItem("shopSettings",JSON.stringify(settings));
+}
+
+/* ===== MENU DISPLAY ===== */
+function showMessage(text){
+  document.getElementById("content").innerHTML=
+  `<div class="message">${text}<br><br>🙏 Thanks for visiting</div>`;
+}
+
+function showBiryani(){
+  document.getElementById("content").innerHTML=`
+  <div class="menu">
+    <h2>Morning Menu 🍲</h2>
+    <div class="card">
+      <div><strong>Veg Biryani (Half)</strong><br>₹${settings.biryaniHalf}</div>
+      <button onclick="order('Half Biryani',${settings.biryaniHalf})">Order</button>
+    </div>
+    <div class="card">
+      <div><strong>Veg Biryani (Full)</strong><br>₹${settings.biryaniFull}</div>
+      <button onclick="order('Full Biryani',${settings.biryaniFull})">Order</button>
+    </div>
+  </div>`;
+}
+
+function showEvening(){
+  document.getElementById("content").innerHTML=`
+  <div class="menu">
+    <h2>Evening Snacks 🍔</h2>
+    <div class="card">
+      <div><strong>Chowmin</strong><br>₹${settings.chowmin}</div>
+      <button onclick="order('Chowmin',${settings.chowmin})">Order</button>
+    </div>
+    <div class="card">
+      <div><strong>Burger</strong><br>₹${settings.burger}</div>
+      <button onclick="order('Burger',${settings.burger})">Order</button>
+    </div>
+    <div class="card">
+      <div><strong>Momo</strong><br>₹${settings.momo}</div>
+      <button onclick="order('Momo',${settings.momo})">Order</button>
+    </div>
+  </div>`;
+}
+
+function order(name,price){
+  let msg=`*Mayank Foods Order:*%0A----------------------%0A*Item:* ${name}%0A*Total:* ₹${price}`;
+  window.open("https://wa.me/918651043738?text="+msg);
+}
+
+/* ===== ADMIN SYSTEM ===== */
+function openAdmin(){
+  let pass=prompt("Enter Admin Password:");
+  if(pass==="admin123"){
+    document.getElementById("content").innerHTML=`
+    <div class="menu" style="text-align:center;">
+      <h2>Admin Panel 🔐</h2>
+      <h3>Prices (₹)</h3>
+      Half Biryani: <br><input type="number" id="bh" value="${settings.biryaniHalf}"><br>
+      Full Biryani: <br><input type="number" id="bf" value="${settings.biryaniFull}"><br>
+      Chowmin: <br><input type="number" id="ch" value="${settings.chowmin}"><br>
+      Burger: <br><input type="number" id="bu" value="${settings.burger}"><br>
+      Momo: <br><input type="number" id="mo" value="${settings.momo}"><br>
+
+      <h3>Timings (24hr Format)</h3>
+      Biryani Start: <br><input type="number" id="bs" value="${settings.biryaniStart}"><br>
+      Biryani End: <br><input type="number" id="be" value="${settings.biryaniEnd}"><br>
+      Evening Start: <br><input type="number" id="es" value="${settings.eveningStart}"><br>
+      Evening End: <br><input type="number" id="ee" value="${settings.eveningEnd}"><br><br>
+
+      <button onclick="saveAdmin()">Save Changes</button>
+      <button onclick="location.reload()" style="background:grey;">Exit</button>
+    </div>`;
+  }else if(pass !== null){
+    alert("Wrong Password ❌");
+  }
+}
+
+function saveAdmin(){
+  settings.biryaniHalf=parseInt(document.getElementById("bh").value);
+  settings.biryaniFull=parseInt(document.getElementById("bf").value);
+  settings.chowmin=parseInt(document.getElementById("ch").value);
+  settings.burger=parseInt(document.getElementById("bu").value);
+  settings.momo=parseInt(document.getElementById("mo").value);
+  settings.biryaniStart=parseInt(document.getElementById("bs").value);
+  settings.biryaniEnd=parseInt(document.getElementById("be").value);
+  settings.eveningStart=parseInt(document.getElementById("es").value);
+  settings.eveningEnd=parseInt(document.getElementById("ee").value);
+
+  saveSettings();
+  alert("Settings Saved Successfully ✅");
+  location.reload();
+}
+
+/* ===== SECRET LONG PRESS (PC & MOBILE) ===== */
+let pressTimer;
+let header = document.getElementById("mainHeader");
+
+// PC Support
+header.addEventListener("mousedown", () => { pressTimer = setTimeout(openAdmin, 3000); });
+header.addEventListener("mouseup", () => { clearTimeout(pressTimer); });
+
+// Mobile Support
+header.addEventListener("touchstart", (e) => { 
+  // Prevent scrolling while holding
+  pressTimer = setTimeout(openAdmin, 3000); 
+}, {passive: true});
+header.addEventListener("touchend", () => { clearTimeout(pressTimer); });
+
+/* ===== TIME LOGIC ===== */
+function initApp(){
+  let now=new Date();
+  let hour=now.getHours();
+  let day=now.getDay(); // 0 = Sunday
+
+  if(day===0){
+    showMessage("Shop Closed Today (Sunday Holiday)");
+  }
+  else if(hour>=settings.biryaniStart && hour<settings.biryaniEnd){
+    showBiryani();
+  }
+  else if(hour>=settings.eveningStart && hour<settings.eveningEnd){
+    showEvening();
+  }
+  else if(hour>=settings.biryaniEnd && hour<settings.eveningStart){
+    showMessage(`Shop Closed. <br>Biryani Time: ${settings.biryaniStart}AM - ${settings.biryaniEnd}PM <br>Snacks Time: ${settings.eveningStart-12}PM - ${settings.eveningEnd-12}PM`);
+  }
+  else{
+    showMessage("Shop Closed. Please come back tomorrow morning at 9AM");
+  }
+}
+
+initApp();
+</script>
+
+</body>
+</html>
