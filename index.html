@@ -3,276 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mayank Foods Pro</title>
-
+<title>Mayank Foods Gold</title>
 <style>
-/* ===== Animated Premium Background ===== */
-body{
-  margin:0;
-  font-family:'Segoe UI',sans-serif;
-  background: linear-gradient(-45deg,#1e1e1e,#3a1c00,#ff6b00,#2b2b2b);
-  background-size:400% 400%;
-  animation:gradientBG 12s ease infinite;
-  color:white;
-  text-align:center;
-  min-height: 100vh;
-}
-
-@keyframes gradientBG{
-  0%{background-position:0% 50%;}
-  50%{background-position:100% 50%;}
-  100%{background-position:0% 50%;}
-}
-
-/* ===== Header & Logo ===== */
+:root { --p-color: #ff6b00; --s-color: #ffae00; --bg: #0d0d0d; }
+body{ margin:0; font-family:'Segoe UI',sans-serif; background: var(--bg); color:white; text-align:center; }
 header{
-  display:flex;
-  align-items:center;
-  padding:15px 20px;
-  background:rgba(0,0,0,0.4);
-  backdrop-filter:blur(10px);
-  user-select: none; /* Long press bypass for text selection */
-  -webkit-user-select: none;
+  display:flex; align-items:center; padding:15px; background:rgba(0,0,0,0.9);
+  backdrop-filter:blur(10px); position: sticky; top:0; z-index: 100; border-bottom: 2px solid var(--p-color);
 }
-
-.logo{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
 .logo-circle{
-  width:45px;
-  height:45px;
-  border-radius:50%;
-  background:linear-gradient(45deg,#ff6b00,#ffae00);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:22px;
-  box-shadow:0 0 15px rgba(255,150,0,0.8);
+  width:45px; height:45px; border-radius:50%; background:linear-gradient(45deg, var(--p-color), var(--s-color));
+  display:flex; align-items:center; justify-content:center; font-size:22px; margin-right:12px;
 }
-
-/* ===== Menu Cards ===== */
-.menu{
-  padding:20px;
-}
-
+.menu-container{ padding:15px; max-width: 600px; margin: auto; }
 .card{
-  background:rgba(255,255,255,0.08);
-  backdrop-filter:blur(10px);
-  border-radius:15px;
-  padding:15px;
-  margin-bottom:15px;
-  box-shadow:0 8px 20px rgba(0,0,0,0.4);
-  animation:fadeIn 0.6s ease;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  text-align: left;
+  background:rgba(255,255,255,0.07); border-radius:15px; padding:12px; margin-bottom:15px;
+  display:flex; align-items:center; position: relative; border: 1px solid #333;
 }
+.card img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; margin-right: 15px; }
+.card-info { flex-grow: 1; text-align: left; }
 
-@keyframes fadeIn{
-  from{opacity:0;transform:translateY(10px);}
-  to{opacity:1;transform:translateY(0);}
-}
-
-/* ===== Buttons & Inputs ===== */
 button{
-  background:linear-gradient(45deg,#ff6b00,#ffae00);
-  border:none;
-  padding:10px 20px;
-  border-radius:8px;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-  box-shadow:0 4px 10px rgba(255,140,0,0.4);
-  transition: 0.3s;
+  background:linear-gradient(45deg, var(--p-color), var(--s-color)); border:none;
+  padding:10px 15px; border-radius:8px; color:white; font-weight:bold; cursor:pointer; margin-top:5px;
 }
-
-button:active{
-  transform:scale(0.95);
+input, textarea, select {
+  padding:12px; border-radius:8px; border:1px solid var(--p-color);
+  background: #1a1a1a; color: white; margin-bottom:12px; width: 90%;
 }
-
-input{
-  padding:8px;
-  border-radius:6px;
-  border:1px solid #ff6b00;
-  background: #222;
-  color: white;
-  margin-bottom:10px;
-  width: 80%;
-  max-width: 200px;
+.modal {
+  position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95);
+  display:none; flex-direction:column; align-items:center; justify-content:center; z-index:3000; overflow-y: auto;
 }
-
-.message{
-  margin-top:100px;
-  font-size:20px;
-  padding: 20px;
+#cartFloating{
+  position:fixed; bottom:20px; right:20px; background:linear-gradient(45deg, var(--p-color), var(--s-color));
+  padding:12px 20px; border-radius:30px; font-weight:bold; cursor:pointer; z-index:1000;
 }
-
-h2, h3 { color: #ffae00; }
+.qr-box { background: white; padding: 10px; border-radius: 10px; margin: 10px 0; display: none; }
+.qr-box img { width: 200px; height: 200px; }
 </style>
 </head>
-
 <body>
 
 <header id="mainHeader">
-  <div class="logo">
-    <div class="logo-circle">👨‍🍳</div>
-    <div><strong>Mayank Foods</strong></div>
-  </div>
+  <div class="logo-circle" id="logoIcon">👨‍🍳</div>
+  <strong>Mayank Foods Pro</strong>
 </header>
 
 <div id="content"></div>
 
+<div id="orderModal" class="modal">
+  <h2 style="color:var(--s-color);">Order Details 🚚</h2>
+  <input type="text" id="custName" placeholder="आपका नाम">
+  <textarea id="custAddr" placeholder="पूरा पता और फोन नंबर"></textarea>
+  
+  <select id="payMethod" onchange="toggleQR()">
+    <option value="Cash on Delivery">Cash on Delivery</option>
+    <option value="Online Payment">Online Payment (PhonePe/GPay)</option>
+  </select>
+
+  <div id="qrContainer" class="qr-box">
+    <p style="color:black; font-weight:bold; margin-bottom:5px;">Scan to Pay</p>
+    <img id="qrImg" src="" alt="QR Code">
+    <p style="color:red; font-size:12px;">भुगतान के बाद स्क्रीनशॉट भेजें</p>
+  </div>
+
+  <button onclick="confirmOrder()" style="width:90%; padding:15px;">Confirm & WhatsApp</button>
+  <p onclick="document.getElementById('orderModal').style.display='none'" style="margin-top:15px; color:grey;">Cancel</p>
+</div>
+
+<div id="successModal" class="modal">
+  <h1 style="color:var(--s-color);">✅ Order Placed!</h1>
+  <p id="orderIdDisplay" style="font-size:1.5rem; background:#222; padding:10px; border-radius:10px;"></p>
+  <button onclick="location.reload()">Back to Menu</button>
+</div>
+
+<div id="cartBox" style="display:none; padding:20px; background:#161616;">
+  <h3>🛒 Cart</h3>
+  <div id="cartItems"></div>
+  <div id="cartTotal" style="font-size:1.5rem; margin:15px; color:var(--s-color);"></div>
+  <button onclick="document.getElementById('orderModal').style.display='flex'" style="width:100%; padding:15px;">Next Step</button>
+</div>
+
+<div id="cartFloating" onclick="toggleCart()">🛒 (<span id="cartCount">0</span>)</div>
+
 <script>
-/* ===== SETTINGS (Saved in Browser) ===== */
-let settings = JSON.parse(localStorage.getItem("shopSettings")) || {
-  biryaniHalf:50,
-  biryaniFull:90,
-  chowmin:30,
-  burger:30,
-  momo:70,
-  biryaniStart:9,
-  biryaniEnd:12,
-  eveningStart:16,
-  eveningEnd:21
+let store = JSON.parse(localStorage.getItem("mf_gold_store")) || {
+  logo: "👨‍🍳",
+  qr: "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=example", // Default QR
+  items: [
+    {id: 1, name: "Veg Biryani", price: 90, img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=200"},
+    {id: 2, name: "Special Momo", price: 70, img: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=200"}
+  ]
 };
 
-function saveSettings(){
-  localStorage.setItem("shopSettings",JSON.stringify(settings));
+let cart = [];
+
+function initApp() {
+  document.getElementById("logoIcon").innerText = store.logo;
+  document.getElementById("qrImg").src = store.qr;
+  renderMenu();
 }
 
-/* ===== MENU DISPLAY ===== */
-function showMessage(text){
-  document.getElementById("content").innerHTML=
-  `<div class="message">${text}<br><br>🙏 Thanks for visiting</div>`;
+function renderMenu() {
+  let html = `<div class="menu-container">`;
+  store.items.forEach(item => {
+    html += `
+      <div class="card">
+        <img src="${item.img}">
+        <div class="card-info"><strong>${item.name}</strong><br>₹${item.price}</div>
+        <button onclick="addToCart(${item.id})">Add</button>
+      </div>`;
+  });
+  document.getElementById("content").innerHTML = html + `</div>`;
 }
 
-function showBiryani(){
-  document.getElementById("content").innerHTML=`
-  <div class="menu">
-    <h2>Morning Menu 🍲</h2>
-    <div class="card">
-      <div><strong>Veg Biryani (Half)</strong><br>₹${settings.biryaniHalf}</div>
-      <button onclick="order('Half Biryani',${settings.biryaniHalf})">Order</button>
-    </div>
-    <div class="card">
-      <div><strong>Veg Biryani (Full)</strong><br>₹${settings.biryaniFull}</div>
-      <button onclick="order('Full Biryani',${settings.biryaniFull})">Order</button>
-    </div>
-  </div>`;
+function addToCart(id) {
+  let item = store.items.find(i => i.id === id);
+  let exist = cart.find(c => c.id === id);
+  if(exist) exist.qty++; else cart.push({...item, qty: 1});
+  updateCartUI();
 }
 
-function showEvening(){
-  document.getElementById("content").innerHTML=`
-  <div class="menu">
-    <h2>Evening Snacks 🍔</h2>
-    <div class="card">
-      <div><strong>Chowmin</strong><br>₹${settings.chowmin}</div>
-      <button onclick="order('Chowmin',${settings.chowmin})">Order</button>
-    </div>
-    <div class="card">
-      <div><strong>Burger</strong><br>₹${settings.burger}</div>
-      <button onclick="order('Burger',${settings.burger})">Order</button>
-    </div>
-    <div class="card">
-      <div><strong>Momo</strong><br>₹${settings.momo}</div>
-      <button onclick="order('Momo',${settings.momo})">Order</button>
-    </div>
-  </div>`;
-}
-
-function order(name,price){
-  let msg=`*Mayank Foods Order:*%0A----------------------%0A*Item:* ${name}%0A*Total:* ₹${price}`;
-  window.open("https://wa.me/918651043738?text="+msg);
-}
-
-/* ===== ADMIN SYSTEM ===== */
-function openAdmin(){
-  let pass=prompt("Enter Admin Password:");
-  if(pass==="admin123"){
-    document.getElementById("content").innerHTML=`
-    <div class="menu" style="text-align:center;">
-      <h2>Admin Panel 🔐</h2>
-      <h3>Prices (₹)</h3>
-      Half Biryani: <br><input type="number" id="bh" value="${settings.biryaniHalf}"><br>
-      Full Biryani: <br><input type="number" id="bf" value="${settings.biryaniFull}"><br>
-      Chowmin: <br><input type="number" id="ch" value="${settings.chowmin}"><br>
-      Burger: <br><input type="number" id="bu" value="${settings.burger}"><br>
-      Momo: <br><input type="number" id="mo" value="${settings.momo}"><br>
-
-      <h3>Timings (24hr Format)</h3>
-      Biryani Start: <br><input type="number" id="bs" value="${settings.biryaniStart}"><br>
-      Biryani End: <br><input type="number" id="be" value="${settings.biryaniEnd}"><br>
-      Evening Start: <br><input type="number" id="es" value="${settings.eveningStart}"><br>
-      Evening End: <br><input type="number" id="ee" value="${settings.eveningEnd}"><br><br>
-
-      <button onclick="saveAdmin()">Save Changes</button>
-      <button onclick="location.reload()" style="background:grey;">Exit</button>
+function updateCartUI() {
+  let total = 0, count = 0, html = "";
+  cart.forEach((c, idx) => {
+    count += c.qty; total += (c.price * c.qty);
+    html += `<div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #333;">
+      <span>${c.name} x${c.qty}</span>
+      <span>₹${c.price * c.qty} <button onclick="cart.splice(${idx},1); updateCartUI();" style="background:red; padding:2px 6px;">×</button></span>
     </div>`;
-  }else if(pass !== null){
-    alert("Wrong Password ❌");
-  }
+  });
+  document.getElementById("cartCount").innerText = count;
+  document.getElementById("cartItems").innerHTML = html;
+  document.getElementById("cartTotal").innerText = "Grand Total: ₹" + total;
 }
 
-function saveAdmin(){
-  settings.biryaniHalf=parseInt(document.getElementById("bh").value);
-  settings.biryaniFull=parseInt(document.getElementById("bf").value);
-  settings.chowmin=parseInt(document.getElementById("ch").value);
-  settings.burger=parseInt(document.getElementById("bu").value);
-  settings.momo=parseInt(document.getElementById("mo").value);
-  settings.biryaniStart=parseInt(document.getElementById("bs").value);
-  settings.biryaniEnd=parseInt(document.getElementById("be").value);
-  settings.eveningStart=parseInt(document.getElementById("es").value);
-  settings.eveningEnd=parseInt(document.getElementById("ee").value);
+function toggleCart() { let b = document.getElementById("cartBox"); b.style.display = b.style.display==="none"?"block":"none"; }
 
-  saveSettings();
-  alert("Settings Saved Successfully ✅");
+function toggleQR() {
+  let method = document.getElementById("payMethod").value;
+  document.getElementById("qrContainer").style.display = (method === "Online Payment") ? "block" : "none";
+}
+
+function confirmOrder() {
+  let name = document.getElementById("custName").value;
+  let addr = document.getElementById("custAddr").value;
+  let pay = document.getElementById("payMethod").value;
+  
+  if(!name || !addr) return alert("Please fill Name and Address");
+
+  let orderId = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+  let total = 0;
+  let msg = `*NEW ORDER: ${orderId}*%0A*Name:* ${name}%0A*Address:* ${addr}%0A*Payment:* ${pay}%0A------------------%0A`;
+  
+  cart.forEach(c => {
+    msg += `• ${c.name} x ${c.qty} = ₹${c.price * c.qty}%0A`;
+    total += c.price * c.qty;
+  });
+  
+  msg += `------------------%0A*TOTAL: ₹${total}*`;
+
+  document.getElementById("orderIdDisplay").innerText = "Order ID: " + orderId;
+  document.getElementById("orderModal").style.display = "none";
+  document.getElementById("successModal").style.display = "flex";
+
+  window.open("https://wa.me/918651043738?text=" + msg);
+}
+
+// ADMIN SETTINGS
+document.getElementById("mainHeader").ondblclick = () => {
+  if(prompt("Pass:") !== "admin123") return;
+  document.getElementById("content").innerHTML = `
+    <div class="menu-container">
+      <h3>Admin Panel</h3>
+      QR Link: <input id="nQR" value="${store.qr}"><br>
+      Logo: <input id="nL" value="${store.logo}"><br>
+      <hr>
+      <h4>Add Item</h4>
+      <input id="nN" placeholder="Item Name">
+      <input id="nP" type="number" placeholder="Price">
+      <input id="nI" placeholder="Image URL">
+      <button onclick="saveAdmin()">Save</button>
+      <button onclick="location.reload()" style="background:grey">Exit</button>
+    </div>`;
+};
+
+function saveAdmin() {
+  store.logo = document.getElementById("nL").value;
+  store.qr = document.getElementById("nQR").value;
+  if(document.getElementById("nN").value) {
+    store.items.push({ id: Date.now(), name: document.getElementById("nN").value, price: parseInt(document.getElementById("nP").value), img: document.getElementById("nI").value || "https://via.placeholder.com/100" });
+  }
+  localStorage.setItem("mf_gold_store", JSON.stringify(store));
   location.reload();
-}
-
-/* ===== SECRET LONG PRESS (PC & MOBILE) ===== */
-let pressTimer;
-let header = document.getElementById("mainHeader");
-
-// PC Support
-header.addEventListener("mousedown", () => { pressTimer = setTimeout(openAdmin, 3000); });
-header.addEventListener("mouseup", () => { clearTimeout(pressTimer); });
-
-// Mobile Support
-header.addEventListener("touchstart", (e) => { 
-  // Prevent scrolling while holding
-  pressTimer = setTimeout(openAdmin, 3000); 
-}, {passive: true});
-header.addEventListener("touchend", () => { clearTimeout(pressTimer); });
-
-/* ===== TIME LOGIC ===== */
-function initApp(){
-  let now=new Date();
-  let hour=now.getHours();
-  let day=now.getDay(); // 0 = Sunday
-
-  if(day===0){
-    showMessage("Shop Closed Today (Sunday Holiday)");
-  }
-  else if(hour>=settings.biryaniStart && hour<settings.biryaniEnd){
-    showBiryani();
-  }
-  else if(hour>=settings.eveningStart && hour<settings.eveningEnd){
-    showEvening();
-  }
-  else if(hour>=settings.biryaniEnd && hour<settings.eveningStart){
-    showMessage(`Shop Closed. <br>Biryani Time: ${settings.biryaniStart}AM - ${settings.biryaniEnd}PM <br>Snacks Time: ${settings.eveningStart-12}PM - ${settings.eveningEnd-12}PM`);
-  }
-  else{
-    showMessage("Shop Closed. Please come back tomorrow morning at 9AM");
-  }
 }
 
 initApp();
 </script>
-
 </body>
 </html>
